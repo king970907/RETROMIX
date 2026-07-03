@@ -5,6 +5,7 @@
 - 一律使用 Composition API + `<script setup lang="ts">`,不使用 Options API。
 - 新元件區塊順序:`<script setup>` 在上、`<template>` 在下(既有元件不強制搬動,但同檔內保持一致)。
 - 元件檔名用 PascalCase(如 `CDPlayer.vue`),放在 `src/components/`。
+- 元件名稱必須是多字(`vue/multi-word-component-names`),通用名稱加 `App` 前綴(如 `AppHeader`)。
 
 ## Props 與型別
 
@@ -23,6 +24,7 @@
 ## Template
 
 - 屬性一律用 `class`,**禁止 `className`**(React 習慣,Vue 中不會被解析為 class binding)。
+- Props 綁定用 kebab-case(`:is-playing`、`:current-index`),不用 camelCase(ESLint 會警告)。
 - 條件顯示桌面/手機版使用 Tailwind 斷點(`hidden md:block` / `block md:hidden`),
   斷點以 `md`(768px)為桌面/手機分界。
 - 列表渲染必須提供 `:key`,以資料的 `id` 為優先(不要用 index 當 key,除非列表為純裝飾且不會重排)。

@@ -88,7 +88,11 @@
               v-for="index in 8"
               :key="index"
               class="w-1 h-full bg-[#58a6ff]"
-              :class="[isPlaying ? 'eq-bar' : 'scale-y-[0.15] origin-bottom opacity-20']"
+              :class="[
+                isPlaying
+                  ? 'eq-bar'
+                  : 'scale-y-[0.15] origin-bottom opacity-20',
+              ]"
               :style="
                 isPlaying
                   ? {

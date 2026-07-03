@@ -37,8 +37,8 @@
 | UI 元件庫 | [@pixelium/web-vue](https://www.npmjs.com/package/@pixelium/web-vue)(像素風元件與 icon)|
 | 狀態管理 | Pinia(規劃中,尚未導入)|
 | 路由 | Vue Router(規劃中,尚未導入)|
-| 測試 | Vitest(規劃中,尚未導入)|
-| Lint / Format | ESLint + Prettier(規劃中,尚未導入)|
+| 測試 | Vitest + @vue/test-utils(jsdom)|
+| Lint / Format | ESLint(flat config)+ Prettier |
 
 ### Backend(獨立 repo,尚未建立)
 
@@ -59,6 +59,9 @@ npm install        # 安裝依賴
 npm run dev        # 啟動開發伺服器(Vite,預設 http://localhost:5173)
 npm run build      # 型別檢查(vue-tsc)+ 產出正式版
 npm run preview    # 預覽 build 結果
+npm run lint       # ESLint 檢查(lint:fix 自動修復)
+npm run format     # Prettier 格式化 src/(format:check 僅檢查)
+npm run test       # Vitest 跑一次測試(test:watch 監看模式)
 ```
 
 ---
@@ -91,9 +94,9 @@ RETROMIX/
 ## Roadmap
 
 - [x] **Phase 1 — 切版**:Header、CD Player、Cassette Player、Playlist 靜態畫面
-- [ ] **Phase 2 — UI 細節完善(進行中)**:CRT 掃描線、像素動效、RWD 打磨、視覺一致性
-- [ ] **Phase 3 — 工程品質**:導入 ESLint + Prettier、Vitest 測試環境
-- [ ] **Phase 4 — 播放核心**:YouTube IFrame API 整合、播放/切歌/進度、播放清單 CRUD、導入 Pinia + Vue Router
+- [x] **Phase 2 — UI 細節完善**:CRT 掃描線、像素動效、RWD 打磨、視覺一致性(見 `docs/phase2-ui.md`)
+- [x] **Phase 3 — 工程品質**:導入 ESLint + Prettier、Vitest 測試環境
+- [ ] **Phase 4 — 播放核心(下一步)**:YouTube IFrame API 整合、播放/切歌/進度、播放清單 CRUD、導入 Pinia + Vue Router
 - [ ] **Phase 5 — 社交功能**:同步聽歌房間、聊天室(依賴後端 repo 的 WebSocket)
 
 ---

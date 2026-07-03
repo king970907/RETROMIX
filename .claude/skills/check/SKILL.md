@@ -7,19 +7,26 @@ description: 驗證 RETROMIX 專案的健康狀態(型別檢查 + build)。在�
 
 依序執行,任何一步失敗就停下回報,不要繼續:
 
-1. **型別檢查**
+1. **Lint 與格式**
 
    ```bash
-   npx vue-tsc -b
+   npm run lint
+   npm run format:check
    ```
 
-2. **正式 build**
+2. **測試**
+
+   ```bash
+   npm run test
+   ```
+
+3. **型別檢查 + 正式 build**
 
    ```bash
    npm run build
    ```
 
-3. **(UI 改動時)實際確認**:啟動 `npm run dev`,在瀏覽器確認:
+4. **(UI 改動時)實際確認**:啟動 `npm run dev`,在瀏覽器確認:
    - 桌面寬度(≥ 768px):CD Player 版型
    - 手機寬度(< 768px):Cassette Player 版型
 

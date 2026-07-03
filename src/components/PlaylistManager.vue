@@ -62,7 +62,9 @@
             v-for="i in 3"
             :key="i"
             class="w-[3px] h-full bg-[#58a6ff]"
-            :class="[isPlaying ? 'eq-bar' : 'scale-y-[0.3] origin-bottom opacity-60']"
+            :class="[
+              isPlaying ? 'eq-bar' : 'scale-y-[0.3] origin-bottom opacity-60',
+            ]"
             :style="
               isPlaying
                 ? {
@@ -104,7 +106,7 @@
 import type { Track } from "@/types/play.type";
 import { IconPlus } from "@pixelium/web-vue/icon-hn/es";
 
-const props = defineProps<{
+defineProps<{
   playlist: Track[];
   currentIndex: number;
   isPlaying: boolean;

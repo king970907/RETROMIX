@@ -3,7 +3,9 @@
     <!-- 卡帶標籤(手寫貼紙感) -->
     <div class="bg-[#c9d1d9] rounded p-3 space-y-1 shadow-inner">
       <div class="flex items-center justify-between gap-3">
-        <span class="pixel-font text-xs text-black font-bold uppercase truncate">
+        <span
+          class="pixel-font text-xs text-black font-bold uppercase truncate"
+        >
           {{ track?.title ?? "NO TAPE" }}
         </span>
         <span

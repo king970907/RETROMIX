@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
 import type { Track } from "./types/play.type";
-import Header from "./components/Header.vue";
+import AppHeader from "./components/AppHeader.vue";
 import CDPlayer from "./components/CDPlayer.vue";
 import CassettePlayer from "./components/CassettePlayer.vue";
 import PlaylistManager from "./components/PlaylistManager.vue";
@@ -34,26 +34,26 @@ const currentTrack = computed<Track | null>(
 <template>
   <div class="min-h-screen flex flex-col">
     <div class="crt-overlay"></div>
-    <Header />
+    <AppHeader />
 
     <main class="flex-grow p-6 lg:p-10 max-w-7xl mx-auto w-full">
       <div class="flex flex-col xl:flex-row gap-10">
         <div class="flex-grow flex flex-col gap-10">
           <!-- 電腦版 cd player -->
           <div class="hidden md:block">
-            <CDPlayer :isPlaying="isPlaying" :track="currentTrack" />
+            <CDPlayer :is-playing="isPlaying" :track="currentTrack" />
           </div>
           <!-- 手機板 錄音帶 -->
           <div class="block md:hidden">
-            <CassettePlayer :isPlaying="isPlaying" :track="currentTrack" />
+            <CassettePlayer :is-playing="isPlaying" :track="currentTrack" />
           </div>
         </div>
 
         <div class="xl:w-80 flex flex-col gap-6">
           <PlaylistManager
             :playlist="playlist"
-            :currentIndex="currentIndex"
-            :isPlaying="isPlaying"
+            :current-index="currentIndex"
+            :is-playing="isPlaying"
           ></PlaylistManager>
         </div>
       </div>

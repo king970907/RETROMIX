@@ -3,10 +3,12 @@
 ## 開發流程
 
 1. **spec-first**:動手前先確認明確規格;產品層級的不確定(功能行為、視覺方向)先詢問使用者,不要自行假設。
-2. **驗證優先**:每次改動後至少執行 `npx vue-tsc -b` 確認型別通過;
+2. **驗證優先**:每次改動後執行 `npm run lint`、`npx vue-tsc -b`、`npm run test` 確認通過;
    UI 改動以 `npm run dev` 在瀏覽器實際確認(桌面與手機兩種版型都要看)。
-3. 遵守 README 的 Roadmap 分階段推進,不要提前導入尚未排程的依賴
-   (如 Pinia、Vue Router、Vitest),除非使用者要求。
+3. **測試**:核心邏輯(utils、composables、之後的 store)要有對應的 Vitest 測試,
+   測試檔與被測程式放在一起,命名 `*.test.ts`;純視覺樣式不強制測試。
+4. 遵守 README 的 Roadmap 分階段推進,不要提前導入尚未排程的依賴
+   (如 Pinia、Vue Router),除非使用者要求。
 
 ## Git
 

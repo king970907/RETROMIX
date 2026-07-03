@@ -10,9 +10,14 @@ npm run dev        # 啟動 Vite 開發伺服器(http://localhost:5173)
 npm run build      # vue-tsc -b 型別檢查 + vite build
 npm run preview    # 預覽 build 結果
 npx vue-tsc -b     # 只跑型別檢查(不 build)
+npm run lint       # ESLint(flat config,eslint.config.js);lint:fix 自動修復
+npm run format     # Prettier 格式化 src/;format:check 僅檢查
+npm run test       # Vitest 跑一次(jsdom);test:watch 監看模式
+npm run test -- src/utils/time.test.ts   # 跑單一測試檔
 ```
 
-尚未導入:ESLint / Prettier / Vitest / Pinia / Vue Router(見 README Roadmap,依階段導入)。
+尚未導入:Pinia / Vue Router(Phase 4 才導入,見 README Roadmap)。
+測試檔與被測程式放在一起,命名 `*.test.ts`(如 `src/utils/time.test.ts`)。
 
 ## 架構總覽
 
