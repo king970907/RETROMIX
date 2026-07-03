@@ -28,8 +28,21 @@
       </div>
     </form>
 
+    <!-- 空清單狀態 -->
+    <div
+      v-if="playlist.length === 0"
+      class="border border-dashed border-[#30363d] p-8 text-center"
+    >
+      <p class="pixel-font text-xs text-[#30363d] uppercase tracking-widest">
+        NO DATA_
+      </p>
+      <p class="mt-2 text-[10px] font-mono text-[#30363d]">
+        貼上 URL 新增第一首歌
+      </p>
+    </div>
+
     <!-- 播放清單列表 -->
-    <div class="space-y-1 max-h-72 overflow-y-auto pr-2">
+    <div v-else class="space-y-1 max-h-72 overflow-y-auto pr-2">
       <button
         v-for="(item, idx) in playlist"
         :key="item.id"
@@ -40,11 +53,32 @@
             : 'hover:bg-[#30363d]/30 border-transparent',
         ]"
       >
+        <!-- 播放中顯示迷你 EQ,其餘顯示編號 -->
         <span
-          class="text-[10px] font-mono text-[#30363d] group-hover:text-[#58a6ff] transition-colors"
+          v-if="idx === currentIndex"
+          class="flex items-end gap-[2px] h-3 w-4 shrink-0"
+        >
+          <span
+            v-for="i in 3"
+            :key="i"
+            class="w-[3px] h-full bg-[#58a6ff]"
+            :class="[isPlaying ? 'eq-bar' : 'scale-y-[0.3] origin-bottom opacity-60']"
+            :style="
+              isPlaying
+                ? {
+                    animationDelay: `${i * 0.15}s`,
+                    animationDuration: `${0.5 + i * 0.2}s`,
+                  }
+                : undefined
+            "
+          ></span>
+        </span>
+        <span
+          v-else
+          class="text-[10px] font-mono text-[#30363d] group-hover:text-[#58a6ff] transition-colors w-4 shrink-0"
           >{{ String(idx + 1).padStart(2, "0") }}</span
         >
-        <div class="min-w-0">
+        <div class="min-w-0 flex-1">
           <p
             class="text-xs uppercase font-bold truncate"
             :class="[idx === currentIndex ? 'text-white' : 'text-[#8b949e]']"
@@ -55,23 +89,24 @@
             {{ item.artist }}
           </p>
         </div>
+        <!-- 刪除鈕(僅樣式,事件 Phase 4 接) -->
+        <span
+          class="pixel-font text-[10px] text-[#f85149] opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
+          aria-hidden="true"
+          >✕</span
+        >
       </button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import type { Track } from "../types/play.type";
+import type { Track } from "@/types/play.type";
 import { IconPlus } from "@pixelium/web-vue/icon-hn/es";
 
-const props = defineProps({
-  playlist: {
-    type: Array as () => Track[],
-    required: true,
-  },
-  currentIndex: {
-    type: Number,
-    required: true,
-  },
-});
+const props = defineProps<{
+  playlist: Track[];
+  currentIndex: number;
+  isPlaying: boolean;
+}>();
 </script>

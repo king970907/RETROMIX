@@ -1,6 +1,4 @@
 * {
-  // margin: 0;
-  // padding: 0;
   box-sizing: border-box;
 }
 
@@ -16,7 +14,39 @@ body {
   background-color: var(--bg-color);
   color: #c9d1d9;
   overflow-x: hidden;
-  font-family: "VT323", monospace;
+  font-family: var(--px-font, monospace);
+}
+
+// 文字選取:主強調色底 + 黑字
+::selection {
+  background-color: var(--accent-primary);
+  color: #000;
+}
+
+// 像素化 scrollbar:方角、細邊
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-color);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--pixel-line);
+  border: 2px solid var(--bg-color);
+  border-radius: 0;
+
+  &:hover {
+    background: var(--accent-primary);
+  }
+}
+
+// Firefox
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--pixel-line) var(--bg-color);
 }
 
 .pixel-font {
@@ -46,4 +76,58 @@ body {
   background: rgba(0, 0, 0, 0.4);
   border: 1px solid rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(4px);
+}
+
+// 旋轉動畫:CD 碟盤 / 卡帶捲盤(加減速由 useSpinInertia 控制)
+@keyframes spin-full {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-full 3s linear infinite;
+}
+
+// EQ 跳動條:visualizer / 播放清單播放中指示
+// 各條以 inline style 錯開 animation-delay 與 animation-duration
+@keyframes eq-bounce {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar {
+  transform-origin: bottom;
+  animation: eq-bounce 0.9s ease-in-out infinite;
+}
+
+// CRT 掃描線 overlay:掛在 App 根層,蓋住全畫面但不攔截滑鼠事件
+.crt-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 2px,
+    rgba(0, 0, 0, 0.12) 2px,
+    rgba(0, 0, 0, 0.12) 4px
+  );
+  animation: crt-flicker 4s ease-in-out infinite;
+}
+
+@keyframes crt-flicker {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.7;
+  }
 }

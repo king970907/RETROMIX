@@ -24,36 +24,36 @@ const INITIAL_PLAYLIST: Track[] = [
 ];
 const playlist = ref<Track[]>(INITIAL_PLAYLIST);
 const currentIndex = ref(0);
-const isPlaying = ref(false);
-const isMobile = ref<boolean>(window.innerWidth < 768);
+const isPlaying = ref(true);
 
-const currentTrack = computed(() =>
-  currentIndex.value >= 0 ? playlist.value[currentIndex.value] : null,
+const currentTrack = computed<Track | null>(
+  () => playlist.value[currentIndex.value] ?? null,
 );
 </script>
 
 <template>
   <div class="min-h-screen flex flex-col">
+    <div class="crt-overlay"></div>
     <Header />
 
     <main class="flex-grow p-6 lg:p-10 max-w-7xl mx-auto w-full">
       <div class="flex flex-col xl:flex-row gap-10">
         <div class="flex-grow flex flex-col gap-10">
           <!-- 電腦版 cd player -->
-          <div className="hidden md:block">
+          <div class="hidden md:block">
             <CDPlayer :isPlaying="isPlaying" :track="currentTrack" />
           </div>
-          <div class="block md:hidden">
-            <CassettePlayer :isPlaying="isPlaying" />
-          </div>
           <!-- 手機板 錄音帶 -->
-          <div className="block md:hidden"></div>
+          <div class="block md:hidden">
+            <CassettePlayer :isPlaying="isPlaying" :track="currentTrack" />
+          </div>
         </div>
 
         <div class="xl:w-80 flex flex-col gap-6">
           <PlaylistManager
             :playlist="playlist"
             :currentIndex="currentIndex"
+            :isPlaying="isPlaying"
           ></PlaylistManager>
         </div>
       </div>

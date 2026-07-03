@@ -15,12 +15,8 @@
         >
           <!-- CD Disc -->
           <div
-            :class="[
-              'absolute w-[95%] h-[95%] rounded-full cd-gradient shadow-xl',
-              'flex items-center justify-center transition-transform duration-1000',
-              'animate-spin-slow',
-              { paused: !isPlaying },
-            ]"
+            ref="discEl"
+            class="absolute w-[95%] h-[95%] rounded-full cd-gradient shadow-xl flex items-center justify-center animate-spin-slow"
           >
             <!-- Inner Ring -->
             <div
@@ -59,6 +55,11 @@
           <div
             class="absolute top-1/2 right-1/2 w-1/2 h-2 bg-zinc-800 origin-right -translate-y-1/2 transform rotate-12 opacity-40 blur-sm"
           />
+
+          <!-- 固定不轉的反光高光 -->
+          <div
+            class="absolute inset-0 rounded-full bg-gradient-to-tr from-transparent via-white/10 to-transparent pointer-events-none"
+          />
         </div>
       </div>
     </div>
@@ -68,27 +69,34 @@
       <!-- 頻幕顯示 -->
       <div class="glass-lcd p-6 border-l-4 border-[#58a6ff]">
         <h2
-          class="pixel-font text-2xl font-bold tracking-tight text-white uppercase mb-1"
+          class="pixel-font text-2xl font-bold tracking-tight text-white uppercase mb-1 truncate"
         >
-          TITLE
+          {{ track?.title ?? "NO DISC" }}
         </h2>
         <p
-          class="pixel-font text-sm text-[#58a6ff] font-mono tracking-widest opacity-80"
+          class="pixel-font text-sm text-[#58a6ff] font-mono tracking-widest opacity-80 truncate"
         >
-          source
+          {{ track?.artist ?? "----" }}
         </p>
 
         <div class="mt-6 flex items-end justify-between">
           <div class="pixel-font lcd-font text-5xl text-white/90">
-            00:{{ currentTime < 10 ? `0${currentTime}` : currentTime }}
+            {{ formatTime(currentTime) }}
           </div>
-          <div class="flex gap-1 mb-2">
+          <div class="flex items-end gap-1 mb-2 h-6">
             <div
               v-for="index in 8"
               :key="index"
-              class="w-1 h-3 bg-[#58a6ff]"
-              :class="[isPlaying ? 'animate-pulse' : 'opacity-20']"
-              :style="{ animationDelay: `${index * 0.1}s` }"
+              class="w-1 h-full bg-[#58a6ff]"
+              :class="[isPlaying ? 'eq-bar' : 'scale-y-[0.15] origin-bottom opacity-20']"
+              :style="
+                isPlaying
+                  ? {
+                      animationDelay: `${((index * 53) % 40) / 100}s`,
+                      animationDuration: `${0.6 + ((index * 37) % 50) / 100}s`,
+                    }
+                  : undefined
+              "
             ></div>
           </div>
         </div>
@@ -120,21 +128,19 @@
 
 <script setup lang="ts">
 import { ref } from "vue";
-import type { Track } from "../types/play.type";
+import type { Track } from "@/types/play.type";
 import { IconPlay, IconPause } from "@pixelium/web-vue/icon-hn/es";
 import { IconPrev, IconNext } from "@pixelium/web-vue/icon-pa/es";
+import { useSpinInertia } from "@/composables/useSpinInertia";
+import { formatTime } from "@/utils/time";
 
-defineProps({
-  track: {
-    type: Object as () => Track | null,
-    required: false,
-    default: null,
-  },
-  isPlaying: {
-    type: Boolean,
-    required: true,
-  },
-});
+const props = defineProps<{
+  track: Track | null;
+  isPlaying: boolean;
+}>();
+
+const discEl = ref<HTMLElement | null>(null);
+useSpinInertia([discEl], () => props.isPlaying);
 
 const currentTime = ref(0);
 </script>

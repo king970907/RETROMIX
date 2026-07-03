@@ -1,15 +1,20 @@
 <template>
-  <div class="bg-[#161b22] border-pixel p-4 space-y-4 pb-0">
-    <!-- Top Label Area -->
-    <div
-      class="h-10 bg-zinc-800 rounded flex items-center px-4 justify-between"
-    >
-      <div class="w-12 h-1 bg-zinc-700 rounded-full" />
-      <span
-        class="mono text-[10px] text-zinc-500 uppercase tracking-widest font-bold"
-        >Side A</span
-      >
-      <div class="w-12 h-1 bg-zinc-700 rounded-full" />
+  <div class="relative bg-[#161b22] border-pixel p-4 space-y-4 pb-0">
+    <!-- 卡帶標籤(手寫貼紙感) -->
+    <div class="bg-[#c9d1d9] rounded p-3 space-y-1 shadow-inner">
+      <div class="flex items-center justify-between gap-3">
+        <span class="pixel-font text-xs text-black font-bold uppercase truncate">
+          {{ track?.title ?? "NO TAPE" }}
+        </span>
+        <span
+          class="text-[9px] font-mono text-zinc-600 uppercase tracking-widest font-bold shrink-0"
+          >Side A</span
+        >
+      </div>
+      <div class="w-full h-px bg-zinc-400" />
+      <p class="text-[10px] font-mono text-zinc-700 uppercase truncate">
+        {{ track?.artist ?? "----" }}
+      </p>
     </div>
 
     <!-- Viewing Window -->
@@ -18,11 +23,8 @@
     >
       <!-- Reel 1 -->
       <div
-        :class="[
-          'w-16 h-16 rounded-full border-4 border-zinc-700 bg-zinc-800',
-          'flex items-center justify-center animate-spin-slow',
-          { paused: !isPlaying },
-        ]"
+        ref="reelLeft"
+        class="w-16 h-16 rounded-full border-4 border-zinc-700 bg-zinc-800 flex items-center justify-center animate-spin-slow"
       >
         <div class="w-1 h-8 bg-zinc-600 absolute" />
         <div class="w-8 h-1 bg-zinc-600 absolute" />
@@ -43,11 +45,8 @@
 
       <!-- Reel 2 -->
       <div
-        :class="[
-          'w-16 h-16 rounded-full border-4 border-zinc-700 bg-zinc-800',
-          'flex items-center justify-center animate-spin-slow',
-          { paused: !isPlaying },
-        ]"
+        ref="reelRight"
+        class="w-16 h-16 rounded-full border-4 border-zinc-700 bg-zinc-800 flex items-center justify-center animate-spin-slow"
       >
         <div class="w-1 h-8 bg-zinc-600 absolute" />
         <div class="w-8 h-1 bg-zinc-600 absolute" />
@@ -88,17 +87,20 @@
           </span>
         </div>
       </button>
-      <!-- PLAY / STOP Button -->
+      <!-- PLAY / STOP Button:播放中保持按下(凹陷)狀態 -->
       <button
-        class="col-span-2 group relative flex flex-col items-center active:translate-y-1 transition-all"
+        class="col-span-2 group relative flex flex-col items-center transition-all"
+        :class="[isPlaying ? 'translate-y-1' : 'active:translate-y-1']"
       >
         <div
+          class="w-full border-x-2 border-black rounded-t-sm flex items-center justify-center transition-all bg-[#f85149]"
           :class="[
-            'w-full h-10 border-x-2 border-black rounded-t-sm flex items-center justify-center transition-colors group-active:border-b-0 group-active:h-9 bg-[#f85149]',
+            isPlaying
+              ? 'h-9 border-b-0'
+              : 'h-10 group-active:border-b-0 group-active:h-9',
           ]"
         >
           <span class="pixel-font text-[12px] text-black font-bold">
-            <!-- {{ isPlaying ? "STOP" : "PLAY" }} -->
             <IconPause v-if="isPlaying" />
             <IconPlaySolid v-else />
           </span>
@@ -121,13 +123,18 @@
 </template>
 
 <script setup lang="ts">
+import { ref } from "vue";
+import type { Track } from "@/types/play.type";
 import { IconPlaySolid, IconPause } from "@pixelium/web-vue/icon-hn/es";
 import { IconPrev, IconNext } from "@pixelium/web-vue/icon-pa/es";
+import { useSpinInertia } from "@/composables/useSpinInertia";
 
-defineProps({
-  isPlaying: {
-    type: Boolean,
-    required: true,
-  },
-});
+const props = defineProps<{
+  track: Track | null;
+  isPlaying: boolean;
+}>();
+
+const reelLeft = ref<HTMLElement | null>(null);
+const reelRight = ref<HTMLElement | null>(null);
+useSpinInertia([reelLeft, reelRight], () => props.isPlaying);
 </script>
