@@ -40,11 +40,11 @@
 | 測試 | Vitest + @vue/test-utils(jsdom)|
 | Lint / Format | ESLint(flat config)+ Prettier |
 
-### Backend(獨立 repo,尚未建立)
+### Backend(獨立 repo:[RETROMIX-Server](https://github.com/king970907/RETROMIX-Server))
 
 - Go + REST API
 - WebSocket(同步播放、聊天室)
-- PostgreSQL
+- MVP 全 in-memory,不需資料庫;PostgreSQL 延後(見 `docs/phase5-sync-spec.md`)
 
 ### External Services
 
@@ -97,7 +97,7 @@ RETROMIX/
 - [x] **Phase 2 — UI 細節完善**:CRT 掃描線、像素動效、RWD 打磨、視覺一致性(見 `docs/phase2-ui.md`)
 - [x] **Phase 3 — 工程品質**:導入 ESLint + Prettier、Vitest 測試環境
 - [x] **Phase 4 — 播放核心**:YouTube IFrame API 整合、播放/切歌/進度、播放清單 CRUD、導入 Pinia + Vue Router(見 `docs/phase4-player.md`)
-- [ ] **Phase 5 — 社交功能(下一步)**:同步聽歌房間、聊天室(依賴後端 repo 的 WebSocket)
+- [ ] **Phase 5 — 社交功能(進行中)**:同步聽歌房間、聊天室(規格見 `docs/phase5-sync-spec.md`,後端在 [RETROMIX-Server](https://github.com/king970907/RETROMIX-Server))
 
 ---
 
