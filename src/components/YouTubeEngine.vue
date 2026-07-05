@@ -59,7 +59,13 @@ onMounted(async () => {
       },
       onStateChange: (e) => {
         if (e.data === YT.PlayerState.ENDED) {
-          player.next();
+          // 只有一首時 next() 不會換影片,直接從頭重播
+          if (player.playlist.length <= 1) {
+            yt?.seekTo(0, true);
+            yt?.playVideo();
+          } else {
+            player.next();
+          }
         } else if (e.data === YT.PlayerState.PLAYING) {
           player.isPlaying = true;
           startPolling();

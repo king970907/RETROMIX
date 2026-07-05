@@ -51,7 +51,6 @@
 ## 明確不做(此階段)
 
 - 音量控制
-- 播放清單 localStorage 持久化(可列 Phase 5 前置)
 - Rooms / 聊天功能(Phase 5,依賴後端)
 
 ## 後續追加(Phase 4.5)
@@ -60,6 +59,10 @@
       store `seek(seconds)` action(樂觀更新 + `seekRequest`)、引擎 `seekTo`、
       共用 `SeekBar.vue`(拖曳中不觸發 seek,放開才發;`duration` 未知時停用),
       CD 的 LCD 與卡帶的 Tape Counter 都接上
+- [x] **播放清單 localStorage 持久化**(key `retromix.playlist.v1`):
+      存 playlist + currentIndex(不存播放進度),載入時驗證欄位、毀損時退回示範清單
+- [x] **卡帶捲盤轉速差與磁帶餘量**:供帶盤越播越快/越小,收帶盤相反
+- [x] **單曲循環**:清單只剩一首時播完自動從頭重播
 
 ## 驗收標準
 

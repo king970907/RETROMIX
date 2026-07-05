@@ -24,6 +24,7 @@ npm run test -- src/utils/time.test.ts   # 跑單一測試檔
   `@pixelium/web-vue` 的樣式與 plugin、Pinia 與 Router,再掛載 `App.vue`。
 - **狀態**:集中在 Pinia setup store `src/stores/player.ts`
   (playlist、currentIndex、isPlaying、currentTime、duration 與所有播放 actions)。
+  playlist 與 currentIndex 會持久化到 localStorage(key `retromix.playlist.v1`)。
 - **路由** `src/router/index.ts`:`/`(PlayerView)、`/rooms`、`/info`(佔位頁,Phase 5)。
   views 放 `src/views/`,負責 store ↔ 元件的接線。
 - **播放引擎** `src/components/YouTubeEngine.vue`:隱藏元件,掛在 App.vue 跨路由存活;

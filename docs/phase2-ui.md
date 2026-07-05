@@ -36,7 +36,8 @@
 - [x] **卡帶標籤**:目前只有 `Side A`,沒有任何曲目資訊 → 接收 `track` prop,
       在標籤區顯示 title / artist(手寫貼紙感:白底標籤 + pixel-font)
 - [x] **按鍵狀態**:`isPlaying` 時 PLAY 鍵保持按下(凹陷)狀態,而非只有 `:active` 瞬間回饋
-- [ ] **(加分,可延後)** 左右捲盤轉速差與磁帶餘量視覺 —— 依賴播放進度資料,標記為 Phase 4 銜接項
+- [x] **(加分)** 左右捲盤轉速差與磁帶餘量視覺 —— Phase 4 進度資料到位後已補上
+      (`useSpinInertia` 的 `rateOf` 選項 + 捲盤內磁帶圓盤隨進度縮放)
 
 ## 4. PlaylistManager
 

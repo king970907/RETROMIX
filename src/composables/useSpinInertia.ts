@@ -1,15 +1,26 @@
 import { onMounted, onUnmounted, watch, type Ref } from "vue";
 
+interface SpinInertiaOptions {
+  /** 加減速的漸變時間(ms) */
+  rampMs?: number;
+  /** 各元素的目標轉速倍率(依 els 的 index);未提供時一律 1 */
+  rateOf?: (index: number) => number;
+}
+
 /**
  * 以 Web Animations API 控制元素上 CSS 旋轉動畫的 playbackRate,
  * 模擬 CD 碟盤 / 卡帶捲盤的慣性:播放時漸快啟動、暫停時漸慢停下。
+ * rateOf 可讓各元素有不同轉速(如卡帶供帶盤/收帶盤的轉速差)。
  */
 export function useSpinInertia(
   els: Ref<HTMLElement | null>[],
   isPlaying: () => boolean,
-  rampMs = 800,
+  options: SpinInertiaOptions = {},
 ) {
+  const { rampMs = 800, rateOf } = options;
   const rafIds = new Map<Animation, number>();
+
+  const targetRate = (index: number) => (rateOf ? rateOf(index) : 1);
 
   const rampTo = (anim: Animation, target: number) => {
     const prev = rafIds.get(anim);
@@ -32,20 +43,25 @@ export function useSpinInertia(
   };
 
   const apply = (playing: boolean, instant = false) => {
-    for (const el of els) {
+    els.forEach((el, index) => {
+      const target = playing ? targetRate(index) : 0;
       for (const anim of el.value?.getAnimations() ?? []) {
         if (instant) {
-          anim.playbackRate = playing ? 1 : 0;
+          anim.playbackRate = target;
           if (!playing) anim.pause();
         } else {
-          rampTo(anim, playing ? 1 : 0);
+          rampTo(anim, target);
         }
       }
-    }
+    });
   };
 
   // 初始狀態直接定格,不跑慣性
   onMounted(() => apply(isPlaying(), true));
-  watch(isPlaying, (playing) => apply(playing));
+  // 播放狀態或任一轉速倍率改變時重新套用
+  watch(
+    () => [isPlaying(), ...els.map((_, i) => targetRate(i))] as const,
+    ([playing]) => apply(Boolean(playing)),
+  );
   onUnmounted(() => rafIds.forEach((id) => cancelAnimationFrame(id)));
 }

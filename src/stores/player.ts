@@ -1,4 +1,4 @@
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { defineStore } from "pinia";
 import type { Track } from "@/types/play.type";
 import {
@@ -24,9 +24,45 @@ const DEMO_PLAYLIST: Track[] = [
   },
 ];
 
+const STORAGE_KEY = "retromix.playlist.v1";
+
+interface PersistedState {
+  playlist: Track[];
+  currentIndex: number;
+}
+
+function loadPersisted(): PersistedState | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw) as Partial<PersistedState>;
+    if (!Array.isArray(data.playlist)) return null;
+    const playlist = data.playlist.filter(
+      (t): t is Track =>
+        typeof t?.id === "string" &&
+        typeof t?.youtubeId === "string" &&
+        typeof t?.title === "string" &&
+        typeof t?.artist === "string",
+    );
+    const idx = Number.isInteger(data.currentIndex)
+      ? (data.currentIndex as number)
+      : 0;
+    return {
+      playlist,
+      currentIndex: Math.min(
+        Math.max(idx, 0),
+        Math.max(playlist.length - 1, 0),
+      ),
+    };
+  } catch {
+    return null;
+  }
+}
+
 export const usePlayerStore = defineStore("player", () => {
-  const playlist = ref<Track[]>([...DEMO_PLAYLIST]);
-  const currentIndex = ref(0);
+  const persisted = loadPersisted();
+  const playlist = ref<Track[]>(persisted?.playlist ?? [...DEMO_PLAYLIST]);
+  const currentIndex = ref(persisted?.currentIndex ?? 0);
   const isPlaying = ref(false);
   const currentTime = ref(0);
   const duration = ref(0);
@@ -37,6 +73,22 @@ export const usePlayerStore = defineStore("player", () => {
 
   const currentTrack = computed<Track | null>(
     () => playlist.value[currentIndex.value] ?? null,
+  );
+
+  // 清單與當前曲目持久化(播放進度不存)
+  watch(
+    [playlist, currentIndex],
+    ([list, idx]) => {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({ playlist: list, currentIndex: idx }),
+        );
+      } catch {
+        // 私密模式或空間不足時略過,不影響播放
+      }
+    },
+    { deep: true },
   );
 
   function togglePlay() {

@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { nextTick } from "vue";
 import { createPinia, setActivePinia } from "pinia";
 import { usePlayerStore } from "./player";
 
 beforeEach(() => {
+  localStorage.clear();
   setActivePinia(createPinia());
 });
 
@@ -111,6 +113,25 @@ describe("usePlayerStore", () => {
     expect(ok).toBe(false);
     expect(store.addError).toBeTruthy();
     expect(store.playlist.length).toBe(before);
+  });
+
+  it("清單變更會持久化,新 store 實例可還原", async () => {
+    const store = usePlayerStore();
+    const keptId = store.playlist[1]!.id;
+    store.removeTrack(store.playlist[0]!.id);
+    await nextTick(); // 等 watch flush 寫入 localStorage
+
+    setActivePinia(createPinia());
+    const restored = usePlayerStore();
+    expect(restored.playlist.length).toBe(1);
+    expect(restored.playlist[0]!.id).toBe(keptId);
+    expect(restored.currentIndex).toBe(0);
+  });
+
+  it("localStorage 內容毀損時退回示範清單", () => {
+    localStorage.setItem("retromix.playlist.v1", "not json {");
+    const store = usePlayerStore();
+    expect(store.playlist.length).toBe(2);
   });
 
   it("addFromUrl 影片不存在時回報錯誤", async () => {

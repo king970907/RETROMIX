@@ -23,11 +23,15 @@
     <div
       class="flex-1 bg-zinc-950 rounded-lg border-2 border-zinc-800 flex items-center justify-around p-4 relative overflow-hidden"
     >
-      <!-- Reel 1 -->
+      <!-- Reel 1(供帶盤:磁帶隨播放減少) -->
       <div
         ref="reelLeft"
-        class="w-16 h-16 rounded-full border-4 border-zinc-700 bg-zinc-800 flex items-center justify-center animate-spin-slow"
+        class="relative w-16 h-16 rounded-full border-4 border-zinc-700 bg-zinc-800 flex items-center justify-center animate-spin-slow"
       >
+        <div
+          class="absolute rounded-full bg-zinc-950/80 transition-all duration-500"
+          :style="{ width: `${supplySize}%`, height: `${supplySize}%` }"
+        />
         <div class="w-1 h-8 bg-zinc-600 absolute" />
         <div class="w-8 h-1 bg-zinc-600 absolute" />
         <div class="w-4 h-4 bg-zinc-900 rounded-full border border-zinc-600" />
@@ -45,11 +49,15 @@
         />
       </div>
 
-      <!-- Reel 2 -->
+      <!-- Reel 2(收帶盤:磁帶隨播放增加) -->
       <div
         ref="reelRight"
-        class="w-16 h-16 rounded-full border-4 border-zinc-700 bg-zinc-800 flex items-center justify-center animate-spin-slow"
+        class="relative w-16 h-16 rounded-full border-4 border-zinc-700 bg-zinc-800 flex items-center justify-center animate-spin-slow"
       >
+        <div
+          class="absolute rounded-full bg-zinc-950/80 transition-all duration-500"
+          :style="{ width: `${takeupSize}%`, height: `${takeupSize}%` }"
+        />
         <div class="w-1 h-8 bg-zinc-600 absolute" />
         <div class="w-8 h-1 bg-zinc-600 absolute" />
         <div class="w-4 h-4 bg-zinc-900 rounded-full border border-zinc-600" />
@@ -146,7 +154,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import type { Track } from "@/types/play.type";
 import { IconPlaySolid, IconPause } from "@pixelium/web-vue/icon-hn/es";
 import { IconPrev, IconNext } from "@pixelium/web-vue/icon-pa/es";
@@ -168,7 +176,23 @@ const emit = defineEmits<{
   seek: [seconds: number];
 }>();
 
+const progress = computed(() =>
+  props.duration > 0 ? Math.min(props.currentTime / props.duration, 1) : 0,
+);
+
+// 磁帶餘量:供帶盤(左)100% → 55%,收帶盤(右)55% → 100%
+const supplySize = computed(() => 100 - 45 * progress.value);
+const takeupSize = computed(() => 55 + 45 * progress.value);
+
+// 轉速差:半徑越小轉越快 —— 供帶盤越播越快,收帶盤越播越慢
+const reelRates = computed(() => [
+  0.75 + 0.5 * progress.value,
+  1.25 - 0.5 * progress.value,
+]);
+
 const reelLeft = ref<HTMLElement | null>(null);
 const reelRight = ref<HTMLElement | null>(null);
-useSpinInertia([reelLeft, reelRight], () => props.isPlaying);
+useSpinInertia([reelLeft, reelRight], () => props.isPlaying, {
+  rateOf: (index) => reelRates.value[index] ?? 1,
+});
 </script>
