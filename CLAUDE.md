@@ -16,21 +16,26 @@ npm run test       # Vitest 跑一次(jsdom);test:watch 監看模式
 npm run test -- src/utils/time.test.ts   # 跑單一測試檔
 ```
 
-尚未導入:Pinia / Vue Router(Phase 4 才導入,見 README Roadmap)。
 測試檔與被測程式放在一起,命名 `*.test.ts`(如 `src/utils/time.test.ts`)。
 
 ## 架構總覽
 
 - **進入點** `src/main.ts`:載入 Tailwind(`src/style.css`)、全域 SCSS(`src/style/main.scss`)、
-  `@pixelium/web-vue` 的樣式與 plugin,再掛載 `App.vue`。
-- **狀態**:目前播放狀態(`playlist`、`currentIndex`、`isPlaying`)集中在 `App.vue`,
-  以 props 下傳。Phase 4 導入 Pinia 後將移至 store,新功能不要再擴大 App.vue 的狀態。
-- **型別**:播放相關型別定義在 `src/types/play.type.ts`(如 `Track`)。
-- **元件**(`src/components/`):
+  `@pixelium/web-vue` 的樣式與 plugin、Pinia 與 Router,再掛載 `App.vue`。
+- **狀態**:集中在 Pinia setup store `src/stores/player.ts`
+  (playlist、currentIndex、isPlaying、currentTime、duration 與所有播放 actions)。
+- **路由** `src/router/index.ts`:`/`(PlayerView)、`/rooms`、`/info`(佔位頁,Phase 5)。
+  views 放 `src/views/`,負責 store ↔ 元件的接線。
+- **播放引擎** `src/components/YouTubeEngine.vue`:隱藏元件,掛在 App.vue 跨路由存活;
+  單向同步 store 狀態 → YT player,YT 事件回寫 store。**UI 元件不知道 YouTube 存在**,
+  換播放來源或做 Phase 5 房間同步只動這一層與 store。
+- **型別**:播放相關型別定義在 `src/types/play.type.ts`(如 `Track`);
+  YouTube 全域型別在 `src/types/youtube-global.d.ts`(`@types/youtube` 提供 `YT` namespace)。
+- **元件**(`src/components/`,presentational,只收 props / 發 emits,不碰 store):
   - `CDPlayer.vue` — 桌面版播放器(`md:` 以上顯示)
   - `CassettePlayer.vue` — 手機版播放器(`md` 以下顯示)
-  - `PlaylistManager.vue` — 播放清單面板
-  - `Header.vue` — 導覽列(Player / Rooms / Info,路由尚未實作)
+  - `PlaylistManager.vue` — 播放清單面板(新增/選歌/刪除)
+  - `AppHeader.vue` — 導覽列(RouterLink)
 - **樣式系統**:Tailwind utility 為主;全域 design tokens(CSS variables)與共用 class
   (`.pixel-font`、`.border-pixel`、`.glass-lcd`、`.cd-gradient`)定義在 `src/style/_base.scss`。
 - **路徑別名**:`@` → `src/`(見 `vite.config.ts`)。

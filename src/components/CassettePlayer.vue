@@ -76,10 +76,27 @@
       <div class="w-6 h-6 bg-zinc-800 rounded-full border border-zinc-700" />
     </div>
 
+    <!-- Tape Counter / 播放進度 -->
+    <div class="flex items-center gap-3 px-1">
+      <span class="text-[9px] font-mono text-zinc-500 shrink-0">
+        {{ formatTime(currentTime) }}
+      </span>
+      <SeekBar
+        :current-time="currentTime"
+        :duration="duration"
+        @seek="emit('seek', $event)"
+      />
+      <span class="text-[9px] font-mono text-zinc-500 shrink-0">
+        {{ formatTime(duration) }}
+      </span>
+    </div>
+
     <div class="grid grid-cols-4 gap-2">
       <!-- REWIND Button -->
       <button
         class="group relative flex flex-col items-center active:translate-y-1 transition-all"
+        aria-label="上一首"
+        @click="emit('prev')"
       >
         <div
           class="w-full h-10 bg-[#30363d] border-black border-x-2 rounded-t-sm flex items-center justify-center group-active:border-b-0 group-active:h-9"
@@ -93,6 +110,8 @@
       <button
         class="col-span-2 group relative flex flex-col items-center transition-all"
         :class="[isPlaying ? 'translate-y-1' : 'active:translate-y-1']"
+        :aria-label="isPlaying ? '暫停' : '播放'"
+        @click="emit('toggle-play')"
       >
         <div
           class="w-full border-x-2 border-black rounded-t-sm flex items-center justify-center transition-all bg-[#f85149]"
@@ -111,6 +130,8 @@
       <!-- FAST FORWARD Button -->
       <button
         class="group relative flex flex-col items-center active:translate-y-1 transition-all"
+        aria-label="下一首"
+        @click="emit('next')"
       >
         <div
           class="w-full h-10 bg-[#30363d] border-black border-x-2 rounded-t-sm flex items-center justify-center group-active:border-b-0 group-active:h-9"
@@ -130,10 +151,21 @@ import type { Track } from "@/types/play.type";
 import { IconPlaySolid, IconPause } from "@pixelium/web-vue/icon-hn/es";
 import { IconPrev, IconNext } from "@pixelium/web-vue/icon-pa/es";
 import { useSpinInertia } from "@/composables/useSpinInertia";
+import { formatTime } from "@/utils/time";
+import SeekBar from "@/components/SeekBar.vue";
 
 const props = defineProps<{
   track: Track | null;
   isPlaying: boolean;
+  currentTime: number;
+  duration: number;
+}>();
+
+const emit = defineEmits<{
+  "toggle-play": [];
+  prev: [];
+  next: [];
+  seek: [seconds: number];
 }>();
 
 const reelLeft = ref<HTMLElement | null>(null);

@@ -78,6 +78,37 @@ html {
   backdrop-filter: blur(4px);
 }
 
+// 像素風 range slider(SeekBar):軌道底色由元件以 linear-gradient 控制進度填色
+.pixel-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 10px;
+    height: 16px;
+    background: var(--accent-primary);
+    border: 2px solid #000;
+    border-radius: 0;
+  }
+
+  &::-moz-range-thumb {
+    width: 10px;
+    height: 16px;
+    background: var(--accent-primary);
+    border: 2px solid #000;
+    border-radius: 0;
+  }
+}
+
 // 旋轉動畫:CD 碟盤 / 卡帶捲盤(加減速由 useSpinInertia 控制)
 @keyframes spin-full {
   to {

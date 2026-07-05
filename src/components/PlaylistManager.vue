@@ -9,23 +9,32 @@
     </h3>
 
     <!-- 新增播放清單表單 -->
-    <form class="mb-6">
+    <form class="mb-6" @submit.prevent="submitUrl">
       <div
         class="flex bg-[#0d1117] border border-[#30363d] focus-within:border-[#58a6ff] transition-colors p-1"
       >
         <input
+          v-model="url"
           type="text"
-          value="{url}"
-          placeholder="URL..."
-          class="flex-1 bg-transparent p-2 text-sm font-mono text-[#c9d1d9] outline-none"
+          placeholder="YouTube URL..."
+          :disabled="isAdding"
+          class="flex-1 bg-transparent p-2 text-sm font-mono text-[#c9d1d9] outline-none disabled:opacity-40"
         />
         <button
           type="submit"
-          class="pixel-font bg-[#58a6ff] text-black px-4 font-bold uppercase active:scale-95 transition-transform"
+          :disabled="isAdding"
+          aria-label="加入播放清單"
+          class="pixel-font bg-[#58a6ff] text-black px-4 font-bold uppercase active:scale-95 transition-transform disabled:opacity-40"
         >
           <IconPlus :size="10"></IconPlus>
         </button>
       </div>
+      <p
+        v-if="addError"
+        class="mt-2 text-[10px] font-mono text-[#f85149] uppercase tracking-widest"
+      >
+        ERR: {{ addError }}
+      </p>
     </form>
 
     <!-- 空清單狀態 -->
@@ -52,6 +61,7 @@
             ? 'bg-[#58a6ff]/10 border-[#58a6ff]'
             : 'hover:bg-[#30363d]/30 border-transparent',
         ]"
+        @click="emit('select', idx)"
       >
         <!-- 播放中顯示迷你 EQ,其餘顯示編號 -->
         <span
@@ -91,10 +101,12 @@
             {{ item.artist }}
           </p>
         </div>
-        <!-- 刪除鈕(僅樣式,事件 Phase 4 接) -->
+        <!-- 刪除鈕 -->
         <span
-          class="pixel-font text-[10px] text-[#f85149] opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
-          aria-hidden="true"
+          class="pixel-font text-[10px] text-[#f85149] opacity-0 group-hover:opacity-100 transition-opacity shrink-0 p-1"
+          role="button"
+          aria-label="移除曲目"
+          @click.stop="emit('remove', item.id)"
           >✕</span
         >
       </button>
@@ -103,6 +115,7 @@
 </template>
 
 <script setup lang="ts">
+import { ref } from "vue";
 import type { Track } from "@/types/play.type";
 import { IconPlus } from "@pixelium/web-vue/icon-hn/es";
 
@@ -110,5 +123,22 @@ defineProps<{
   playlist: Track[];
   currentIndex: number;
   isPlaying: boolean;
+  addError?: string | null;
+  isAdding?: boolean;
 }>();
+
+const emit = defineEmits<{
+  add: [url: string];
+  select: [index: number];
+  remove: [id: string];
+}>();
+
+const url = ref("");
+
+function submitUrl() {
+  const value = url.value.trim();
+  if (!value) return;
+  emit("add", value);
+  url.value = "";
+}
 </script>

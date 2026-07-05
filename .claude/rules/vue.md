@@ -42,6 +42,9 @@
 
 ## 狀態管理
 
-- 播放狀態目前集中在 `App.vue`,以 props 下傳;Phase 4 導入 Pinia 前,
-  **不要**在子元件各自複製播放狀態,也不要再擴大 `App.vue` 的職責。
-- 子元件對狀態的變更透過 emit 事件往上傳,不直接改 props。
+- 播放狀態集中在 Pinia store(`src/stores/player.ts`),使用 setup store 寫法。
+- **元件保持 presentational**:`src/components/` 只收 props、發 emits,不直接 import store;
+  store 的接線在 `src/views/` 層(如 `PlayerView.vue`)。
+- emits 用 type-based 宣告(`defineEmits<{ ... }>()`);子元件不直接改 props。
+- YouTube 相關邏輯只能出現在 `YouTubeEngine.vue` 與 `src/utils/youtube.ts`,
+  其他元件不得直接依賴 YT API。

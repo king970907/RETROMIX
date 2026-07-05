@@ -80,8 +80,13 @@
         </p>
 
         <div class="mt-6 flex items-end justify-between">
-          <div class="pixel-font lcd-font text-5xl text-white/90">
-            {{ formatTime(currentTime) }}
+          <div class="flex items-end gap-3">
+            <div class="pixel-font lcd-font text-5xl text-white/90">
+              {{ formatTime(currentTime) }}
+            </div>
+            <div class="pixel-font text-xs text-[#58a6ff]/60 mb-1">
+              / {{ formatTime(duration) }}
+            </div>
           </div>
           <div class="flex items-end gap-1 mb-2 h-6">
             <div
@@ -104,17 +109,28 @@
             ></div>
           </div>
         </div>
+
+        <SeekBar
+          class="mt-4"
+          :current-time="currentTime"
+          :duration="duration"
+          @seek="emit('seek', $event)"
+        />
       </div>
       <!-- 控制器 -->
       <div class="flex items-center gap-6">
         <button
           class="text-[#c9d1d9] hover:text-[#58a6ff] transition-colors p-2"
+          aria-label="上一首"
+          @click="emit('prev')"
         >
           <IconPrev :size="20"></IconPrev>
         </button>
 
         <button
           class="w-16 h-16 bg-[#58a6ff] text-black flex items-center justify-center border-2 border-black active:translate-y-1 transition-all"
+          :aria-label="isPlaying ? '暫停' : '播放'"
+          @click="emit('toggle-play')"
         >
           <IconPlay v-if="!isPlaying" :size="20"></IconPlay>
           <IconPause v-else :size="20"></IconPause>
@@ -122,6 +138,8 @@
 
         <button
           class="text-[#c9d1d9] hover:text-[#58a6ff] transition-colors p-2"
+          aria-label="下一首"
+          @click="emit('next')"
         >
           <IconNext :size="20"></IconNext>
         </button>
@@ -137,14 +155,22 @@ import { IconPlay, IconPause } from "@pixelium/web-vue/icon-hn/es";
 import { IconPrev, IconNext } from "@pixelium/web-vue/icon-pa/es";
 import { useSpinInertia } from "@/composables/useSpinInertia";
 import { formatTime } from "@/utils/time";
+import SeekBar from "@/components/SeekBar.vue";
 
 const props = defineProps<{
   track: Track | null;
   isPlaying: boolean;
+  currentTime: number;
+  duration: number;
+}>();
+
+const emit = defineEmits<{
+  "toggle-play": [];
+  prev: [];
+  next: [];
+  seek: [seconds: number];
 }>();
 
 const discEl = ref<HTMLElement | null>(null);
 useSpinInertia([discEl], () => props.isPlaying);
-
-const currentTime = ref(0);
 </script>

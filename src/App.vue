@@ -1,34 +1,6 @@
 <script setup lang="ts">
-import { ref, computed } from "vue";
-import type { Track } from "./types/play.type";
-import AppHeader from "./components/AppHeader.vue";
-import CDPlayer from "./components/CDPlayer.vue";
-import CassettePlayer from "./components/CassettePlayer.vue";
-import PlaylistManager from "./components/PlaylistManager.vue";
-
-const INITIAL_PLAYLIST: Track[] = [
-  {
-    id: "1",
-    youtubeId: "5qap5aO4i9A",
-    title: "Midnight Chill Beats",
-    artist: "RetroSystem",
-    thumbnail: "https://picsum.photos/seed/neo1/400/400",
-  },
-  {
-    id: "2",
-    youtubeId: "jfKfPfyJRdk",
-    title: "Data Stream Lofi",
-    artist: "CyberUnit",
-    thumbnail: "https://picsum.photos/seed/neo2/400/400",
-  },
-];
-const playlist = ref<Track[]>(INITIAL_PLAYLIST);
-const currentIndex = ref(0);
-const isPlaying = ref(true);
-
-const currentTrack = computed<Track | null>(
-  () => playlist.value[currentIndex.value] ?? null,
-);
+import AppHeader from "@/components/AppHeader.vue";
+import YouTubeEngine from "@/components/YouTubeEngine.vue";
 </script>
 
 <template>
@@ -37,26 +9,7 @@ const currentTrack = computed<Track | null>(
     <AppHeader />
 
     <main class="flex-grow p-6 lg:p-10 max-w-7xl mx-auto w-full">
-      <div class="flex flex-col xl:flex-row gap-10">
-        <div class="flex-grow flex flex-col gap-10">
-          <!-- 電腦版 cd player -->
-          <div class="hidden md:block">
-            <CDPlayer :is-playing="isPlaying" :track="currentTrack" />
-          </div>
-          <!-- 手機板 錄音帶 -->
-          <div class="block md:hidden">
-            <CassettePlayer :is-playing="isPlaying" :track="currentTrack" />
-          </div>
-        </div>
-
-        <div class="xl:w-80 flex flex-col gap-6">
-          <PlaylistManager
-            :playlist="playlist"
-            :current-index="currentIndex"
-            :is-playing="isPlaying"
-          ></PlaylistManager>
-        </div>
-      </div>
+      <RouterView />
     </main>
 
     <footer
@@ -64,7 +17,8 @@ const currentTrack = computed<Track | null>(
     >
       SYSTEM_VERSION: 1.0.5 // BUILD_774
     </footer>
+
+    <!-- 跨路由存活的播放引擎 -->
+    <YouTubeEngine />
   </div>
 </template>
-
-<style scoped></style>

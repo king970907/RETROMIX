@@ -35,8 +35,8 @@
 | 建置工具 | Vite 7 |
 | 樣式 | Tailwind CSS 4(`@tailwindcss/vite`)+ SCSS(全域 design tokens)|
 | UI 元件庫 | [@pixelium/web-vue](https://www.npmjs.com/package/@pixelium/web-vue)(像素風元件與 icon)|
-| 狀態管理 | Pinia(規劃中,尚未導入)|
-| 路由 | Vue Router(規劃中,尚未導入)|
+| 狀態管理 | Pinia(setup store)|
+| 路由 | Vue Router |
 | 測試 | Vitest + @vue/test-utils(jsdom)|
 | Lint / Format | ESLint(flat config)+ Prettier |
 
@@ -96,8 +96,8 @@ RETROMIX/
 - [x] **Phase 1 — 切版**:Header、CD Player、Cassette Player、Playlist 靜態畫面
 - [x] **Phase 2 — UI 細節完善**:CRT 掃描線、像素動效、RWD 打磨、視覺一致性(見 `docs/phase2-ui.md`)
 - [x] **Phase 3 — 工程品質**:導入 ESLint + Prettier、Vitest 測試環境
-- [ ] **Phase 4 — 播放核心(下一步)**:YouTube IFrame API 整合、播放/切歌/進度、播放清單 CRUD、導入 Pinia + Vue Router
-- [ ] **Phase 5 — 社交功能**:同步聽歌房間、聊天室(依賴後端 repo 的 WebSocket)
+- [x] **Phase 4 — 播放核心**:YouTube IFrame API 整合、播放/切歌/進度、播放清單 CRUD、導入 Pinia + Vue Router(見 `docs/phase4-player.md`)
+- [ ] **Phase 5 — 社交功能(下一步)**:同步聽歌房間、聊天室(依賴後端 repo 的 WebSocket)
 
 ---
 
