@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatTime } from "./time";
+import { formatClock, formatTime } from "./time";
 
 describe("formatTime", () => {
   it("格式化為 mm:ss", () => {
@@ -19,5 +19,13 @@ describe("formatTime", () => {
 
   it("超過一小時以分鐘累計", () => {
     expect(formatTime(3661)).toBe("61:01");
+  });
+});
+
+describe("formatClock", () => {
+  it("格式化為 HH:MM 並補零", () => {
+    const d = new Date();
+    d.setHours(9, 5, 0, 0);
+    expect(formatClock(d.getTime())).toBe("09:05");
   });
 });

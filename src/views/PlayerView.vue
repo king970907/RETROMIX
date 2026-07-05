@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { storeToRefs } from "pinia";
 import { usePlayerStore } from "@/stores/player";
+import { useChatStore } from "@/stores/chat";
 import CDPlayer from "@/components/CDPlayer.vue";
 import CassettePlayer from "@/components/CassettePlayer.vue";
 import PlaylistManager from "@/components/PlaylistManager.vue";
+import ChatPanel from "@/components/ChatPanel.vue";
 
 const player = usePlayerStore();
+const chat = useChatStore();
 const {
   playlist,
   currentIndex,
@@ -60,6 +63,8 @@ const {
         @remove="player.removeTrack"
         @add="player.addFromUrl"
       />
+
+      <ChatPanel :messages="chat.messages" @send="chat.send" />
     </div>
   </div>
 </template>
